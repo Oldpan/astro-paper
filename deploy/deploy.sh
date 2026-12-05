@@ -17,6 +17,11 @@ pnpm install --frozen-lockfile
 pnpm build
 
 mkdir -p "$WEB_DIR"
-rsync -a --delete --exclude '.git' "$REPO_DIR/dist/" "$WEB_DIR/"
+if command -v rsync >/dev/null 2>&1; then
+  rsync -a --delete --exclude '.git' "$REPO_DIR/dist/" "$WEB_DIR/"
+else
+  find "$WEB_DIR" -mindepth 1 -delete
+  cp -a "$REPO_DIR/dist/." "$WEB_DIR/"
+fi
 
 echo "Deployed $(git rev-parse --short HEAD) to $WEB_DIR"

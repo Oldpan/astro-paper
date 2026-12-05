@@ -1,0 +1,26 @@
+name: Deploy to GCE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-gce
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build on the VM and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Pull, build, and rsync on GCE
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.GCE_HOST }}
+          username: oldpan
+          key: ${{ secrets.GCE_SSH_KEY }}
+          script: |
+            export PATH="/usr/sbin:/sbin:/usr/bin:/bin:$HOME/.local/share/pnpm:$PATH"
+            bash "$HOME/astro-paper/deploy/deploy.sh"
